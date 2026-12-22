@@ -78,7 +78,7 @@ in
     };
   };
 
-  networking.firewall.trustedInterfaces = [ "fly" ];
+  networking.firewall.trustedInterfaces = [ "fly" "fly-mpg-wg" "flympg-messages" ];
   networking.wg-quick.interfaces.fly = {
     address = [ "fdaa:9:e856:a7b:910f:0:a:102/120" ];
     privateKeyFile = "/opt/fly-wg-privkey";
@@ -144,7 +144,7 @@ in
       dataDir = "/mnt/appdata/postgres-data";
       listenPort = 5432;
       extraSettings = {
-        huge_pages = "on";
+        huge_pages = "try";
         shared_buffers = "50GB";
         effective_cache_size = "65GB";
         min_wal_size = "1GB";
@@ -166,8 +166,11 @@ in
         s3dir = "data";
         database = "pluralkit";
       };
-      extraListen = [ (builtins.head (lib.splitString "/" (builtins.head config.networking.wg-quick.interfaces.fly.address))) ];
-      extraPgHba = [ "host all all ${builtins.head (builtins.head config.networking.wg-quick.interfaces.fly.peers).allowedIPs} md5" ];
+      extraListen = [ (builtins.head (lib.splitString "/" (builtins.head config.networking.wg-quick.interfaces.fly.address))) "fdaa:157:4cf9:a7b:910f:1aa4:950a:4102" ];
+      extraPgHba = [
+        "host all all ${builtins.head (builtins.head config.networking.wg-quick.interfaces.fly.peers).allowedIPs} md5"
+        "host replication mpg_standby_repl fdaa::/16 scram-sha-256"
+      ];
     };
     pg-exporter-data = mkPostgresExporter "pluralkit-db-data" {
       dbName = "pluralkit";
@@ -180,7 +183,7 @@ in
       dataDir = "/mnt/appdata/messages";
       listenPort = 5434;
       extraSettings = {
-        huge_pages = "on";
+        huge_pages = "try";
         max_locks_per_transaction = 256;
         shared_buffers = "32GB";
         effective_cache_size = "40GB";
@@ -203,8 +206,14 @@ in
         s3dir = "messages";
         database = "messages";
       };
-      extraListen = [ (builtins.head (lib.splitString "/" (builtins.head config.networking.wg-quick.interfaces.fly.address))) ];
-      extraPgHba = [ "host all all ${builtins.head (builtins.head config.networking.wg-quick.interfaces.fly.peers).allowedIPs} md5" ];
+      extraListen = [
+        (builtins.head (lib.splitString "/" (builtins.head config.networking.wg-quick.interfaces.fly.address)))
+        "fdaa:157:9492:a7b:910f:7277:2b62:d002"
+      ];
+      extraPgHba = [
+        "host all all ${builtins.head (builtins.head config.networking.wg-quick.interfaces.fly.peers).allowedIPs} md5"
+        "host replication mpg_standby_repl fdaa::/16 scram-sha-256"
+      ];
     };
     pg-exporter-messages = mkPostgresExporter "pluralkit-db-messages" {
       dbName = "messages";

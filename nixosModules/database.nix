@@ -58,6 +58,7 @@ let
     hba_file = "${authFile}";
     max_connections = 2000;
     log_min_duration_statement = 1000;
+    wal_level = "logical";
   } // extraSettings // walArchiveSettings;
 
 in
