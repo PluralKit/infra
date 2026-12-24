@@ -1,0 +1,56 @@
+app = "pluralkit-redis-haproxy"
+primary_region = "iad"
+vm.size = "performance-1x"
+build.image = "haproxy:3.2-alpine"
+
+machine_config = '''{
+  "containers": [
+    {
+      "name": "haproxy",
+      "image": "haproxy:3.2-alpine",
+      "files": [{ "guest_path": "/usr/local/etc/haproxy/haproxy.cfg", "local_path": "haproxy.cfg" }]
+    },
+    {
+      "name": "tailscale",
+      "image": "tailscale/tailscale:stable",
+      "env": {
+        "TS_HOSTNAME": "fly-redis-haproxy",
+        "TS_USERSPACE": "false",
+        "TS_EXTRA_ARGS": "--advertise-tags=tag:fly-redis"
+      },
+      "secrets": [{ "env_var": "TS_AUTHKEY", "name": "TS_AUTHKEY" }]
+    }
+  ]
+}'''
+
+[[services]]
+  protocol = "tcp"
+  internal_port = 6379
+  auto_stop_machines = "off"
+
+  [[services.ports]]
+    port = 6379
+
+  [services.concurrency]
+    type = "connections"
+    soft_limit = 5000
+    hard_limit = 10000
+
+  [[services.tcp_checks]]
+    grace_period = "30s"
+    interval = "15s"
+    timeout = "5s"
+
+[checks.redis_backend]
+  type = "http"
+  port = 8404
+  path = "/healthz"
+  method = "GET"
+  grace_period = "30s"
+  interval = "15s"
+  timeout = "5s"
+
+[metrics]
+  port = 8404
+  path = "/metrics"
+

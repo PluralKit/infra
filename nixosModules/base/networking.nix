@@ -195,6 +195,13 @@ in
             hosts: [ "100.79.33.60" ]
             update_every: 1
 
+          - name: utils-dpash1-33179621_public
+            hosts: [ "83.94.86.129" ]
+            update_every: 1
+          - name: utils-dpash1-33179621_tailscale
+            hosts: [ "100.86.193.32" ]
+            update_every: 1
+
           - name: database-node1-bd9aa148_public
             hosts: [ "91.208.228.69" ]
             update_every: 1

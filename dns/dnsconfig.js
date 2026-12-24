@@ -11,6 +11,7 @@ String.prototype.endsWith = function(search) {
 
 var hosts = {
 	"utils-hcash1-05a12be2": [ "5.161.43.226", "100.79.33.60" ],
+	"utils-dpash1-33179621": [ "83.94.86.129", "100.86.193.32" ],
 
 	"database-node1-bd9aa148": ["91.208.228.69", "100.123.150.13"],
 	"worker-node2-d13866af": ["91.208.228.70", "100.93.93.55"],
