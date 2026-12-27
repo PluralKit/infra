@@ -1,0 +1,41 @@
+# secrets:
+#   pluralkit__discord__bot_token
+#   pluralkit__db__db_password
+#   pluralkit__sentry_url
+#   AWS_ACCESS_KEY_ID
+#   AWS_SECRET_ACCESS_KEY
+#   AWS_ENDPOINT
+#   pluralkit__scheduled_tasks__prometheus_auth_token
+
+app = "pluralkit-scheduled-tasks"
+primary_region = "sjc"
+vm.size = "performance-1x"
+
+[build]
+  image = "ghcr.io/pluralkit/scheduled_tasks:fc025be2000135528f0870a5c8e824b2f623250d"
+
+[env]
+  RUST_LOG = "info"
+  pluralkit__json_log = "true"
+  pluralkit__run_metrics_server = "true"
+  pluralkit__db__data_db_uri = "postgresql://pluralkit@direct.zp2wjrenq55rdn4q.flympg.net:5432/pluralkit"
+  pluralkit__db__messages_db_uri = "postgresql://pluralkit@direct.9jknq0318n8o68w3.flympg.net:5432/messages"
+  pluralkit__db__stats_db_uri = "postgresql://pluralkit@direct.9jknq0318n8o68w3.flympg.net:5432/stats"
+  pluralkit__db__data_redis_addr = "redis://pluralkit-redis-haproxy.flycast:6379"
+  pluralkit__scheduled_tasks__set_guild_count = "true"
+  pluralkit__scheduled_tasks__expected_gateway_count = "80"
+  pluralkit__scheduled_tasks__gateway_url = "http://gateway-{clusterid}.process.pluralkit-gateway.internal:5000/stats"
+  pluralkit__scheduled_tasks__prometheus_url = "https://api.fly.io/prometheus/pluralkit-50"
+  pluralkit__scheduled_tasks__walg_s3_bucket = "pluralkit-backups"
+  pluralkit__discord__client_id = "466378653216014359"
+  pluralkit__discord__max_concurrency = "0"
+  pluralkit__discord__cluster__node_id = "0"
+  pluralkit__discord__cluster__total_shards = "0"
+  pluralkit__discord__cluster__total_nodes = "0"
+  pluralkit__discord__client_secret = "0"
+  AWS_REGION = "us-east"
+  AWS_S3_FORCE_PATH_STYLE = "true"
+
+[metrics]
+  port = 9000
+  path = "/metrics"

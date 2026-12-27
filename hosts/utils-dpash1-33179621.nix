@@ -90,8 +90,6 @@
     port = 6379;
     openFirewall = lib.mkForce false;
     settings = {
-      replicaof = "100.123.150.13 6379";
-      replica-read-only = "yes";
       protected-mode = false;
     };
   };

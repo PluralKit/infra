@@ -1,0 +1,33 @@
+# secrets:
+#   pluralkit__sentry_url
+#   pluralkit__db__db_password
+#   pluralkit__avatars__s3__application_key
+
+app = "pluralkit-avatars"
+primary_region = "iad"
+vm.size = "performance-1x"
+
+[build]
+  image = "ghcr.io/pluralkit/avatars:fc025be2000135528f0870a5c8e824b2f623250d"
+
+[processes]
+  app = "/bin/avatars"
+  cleanup = "/bin/avatar_cleanup"
+
+[env]
+  RUST_LOG = "info"
+  pluralkit__json_log = "true"
+  pluralkit__db__data_db_uri = "postgresql://pluralkit@direct.zp2wjrenq55rdn4q.flympg.net:5432/pluralkit"
+  pluralkit__avatars__cdn_url = "https://cdn.pluralkit.me/"
+  pluralkit__avatars__s3__bucket = "pluralkit-avatars-2"
+  pluralkit__avatars__s3__endpoint = "https://34d8c1092fc4c5853b6a5a05b08228c5.r2.cloudflarestorage.com"
+  pluralkit__avatars__s3__application_id = "cedf19445910ca54744d8ac0f1a4e7a0"
+  pluralkit__db__data_redis_addr = "1"
+
+[http_service]
+  processes = ["app"]
+  internal_port = 5000
+  force_https = false
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  min_machines_running = 2

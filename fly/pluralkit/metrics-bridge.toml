@@ -1,0 +1,30 @@
+app = "pluralkit-metrics-bridge"
+primary_region = "iad"
+vm.size = "performance-1x"
+http_service.internal_port = 8086
+
+[build]
+image = "timberio/vector:latest-alpine"
+
+[[files]]
+guest_path = "/etc/vector/vector.yaml"
+raw_value = '''
+sources:
+  app_metrics_in:
+    type: http_server
+    address: "[::]:8086"
+    path: /write
+    decoding:
+      codec: influxdb
+
+sinks:
+  prometheus_scrape_endpoint:
+    type: prometheus_exporter
+    inputs:
+      - app_metrics_in
+    address: "[::]:9000"
+'''
+
+[metrics]
+port = 9000
+path = "/metrics"

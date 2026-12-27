@@ -1,0 +1,61 @@
+# secrets:
+#   PluralKit__Bot__Token
+#   PluralKit__DatabasePassword
+#   PluralKit__SentryUrl
+#   PluralKit__DispatchProxyToken
+
+app = "pluralkit-dotnet-bot"
+primary_region = "iad"
+vm.size = "performance-2x"
+
+processes.app = "bin/PluralKit.Bot.dll"
+
+[build]
+  image = "ghcr.io/pluralkit/pluralkit:fc025be2000135528f0870a5c8e824b2f623250d"
+
+[experimental]
+  cmd = ["dotnet", "bin/PluralKit.Bot.dll"]
+
+[env]
+  PluralKit__Bot__ClientId = "466378653216014359"
+  PluralKit__Bot__AdminRole = "913986523500777482"
+  PluralKit__Bot__Cluster__TotalShards = "1280"
+  # otherwise the bot crashes
+  PluralKit__Bot__Cluster__NodeName = "whatever-0"
+  PluralKit__Bot__HttpListenerAddr = "allv4v6"
+  PluralKit__Bot__DisableGateway = "true"
+  PluralKit__Bot__DiscordBaseUrl = "http://pluralkit-nirn-proxy.flycast/api/v10"
+  # one gateway process group per cluster, see gateway.toml
+  PluralKit__Bot__HttpCacheUrl = "gateway-{clusterid}.process.pluralkit-gateway.internal:5000"
+  PluralKit__Bot__EventAwaiterTarget = "source-addr"
+  PluralKit__Bot__AvatarServiceUrl = "http://pluralkit-avatars.flycast"
+  PluralKit__Database = "Host=direct.zp2wjrenq55rdn4q.flympg.net;Port=5432;Username=pluralkit;Database=pluralkit;Maximum Pool Size=150;Minimum Pool Size = 50;Max Auto Prepare=50;Connection Lifetime=0"
+  PluralKit__MessagesDatabase = "Host=direct.9jknq0318n8o68w3.flympg.net;Port=5432;Username=pluralkit;Database=messages;Maximum Pool Size=150;Minimum Pool Size = 50;Max Auto Prepare=50;Connection Lifetime=0"
+  PluralKit__RedisAddr = "pluralkit-redis-haproxy.flycast:6379,abortConnect=false"
+  PluralKit__InfluxUrl = "http://pluralkit-metrics-bridge.flycast/"
+  PluralKit__InfluxDb = "pluralkit"
+  PluralKit__DispatchProxyUrl = "http://pluralkit-dispatch.flycast"
+  PluralKit__DashboardBaseUrl = "https://dash.pluralkit.me"
+  PluralKit__ConsoleLogLevel = "2"
+  PluralKit__ElasticLogLevel = "1"
+  PluralKit__FileLogLevel = "5"
+
+[http_service]
+  internal_port = 5002
+  force_https = false
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  min_machines_running = 10
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 100
+    hard_limit = 2000
+
+  # was the k8s readinessProbe
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "3s"
+    timeout = "2s"
+    method = "GET"
+    path = "/"

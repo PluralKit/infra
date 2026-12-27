@@ -98,7 +98,7 @@ api.pluralkit.me:80 {
   }
 
   reverse_proxy /* {
-    to http://pluralkit-api.default.svc.sjc.k8s.pluralkit.net
+    to http://pluralkit-api.flycast
     header_up X-PluralKit-Client-IP {http.request.header.Fly-Client-Ip}
     header_up -x-pluralkit-systemid
   }

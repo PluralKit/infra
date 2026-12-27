@@ -1,0 +1,73 @@
+# secrets:
+#   DISCORD_CLIENT_SECRET
+#   DATABASE_PASSWORD
+#   DISPATCH_PROXY_TOKEN
+#   DOTNET_API_SENTRY_URL
+#   RUST_API_SENTRY_URL
+#   API_TOKEN2
+
+app = "pluralkit-api"
+primary_region = "iad"
+vm.size = "performance-1x"
+build.image = "ghcr.io/pluralkit/api:fc025be2000135528f0870a5c8e824b2f623250d"
+
+machine_config = '''{
+  "containers": [
+    {
+      "name": "rust-api",
+      "image": "ghcr.io/pluralkit/api:fc025be2000135528f0870a5c8e824b2f623250d",
+      "env": {
+        "RUST_LOG": "info",
+        "pluralkit__json_log": "true",
+        "pluralkit__run_metrics_server": "true",
+        "pluralkit__db__data_db_uri": "postgresql://pluralkit@direct.zp2wjrenq55rdn4q.flympg.net:5432/pluralkit",
+        "pluralkit__db__data_db_max_connections": "50",
+        "pluralkit__db__data_redis_addr": "redis://pluralkit-redis-haproxy.flycast:6379",
+        "pluralkit__api__ratelimit_redis_addr": "redis://pluralkit-redis-haproxy.flycast:6379",
+        "pluralkit__api__addr": "[::]:5001",
+        "pluralkit__api__remote_url": "http://localhost:5000",
+        "pluralkit__api__use_ratelimiter": "true"
+      },
+      "secrets": [
+        { "env_var": "pluralkit__sentry_url", "name": "RUST_API_SENTRY_URL" },
+        { "env_var": "pluralkit__db__db_password", "name": "DATABASE_PASSWORD" },
+        { "env_var": "pluralkit__api__temp_token2", "name": "API_TOKEN2" }
+      ]
+    },
+    {
+      "name": "dotnet-api",
+      "image": "ghcr.io/pluralkit/pluralkit:fc025be2000135528f0870a5c8e824b2f623250d",
+      "cmd": ["bin/PluralKit.API.dll"],
+      "env": {
+        "PluralKit__Api__ClientId": "466378653216014359",
+        "PluralKit__Api__TrustAuth": "true",
+        "PluralKit__Database": "Host=direct.zp2wjrenq55rdn4q.flympg.net;Port=5432;Username=pluralkit;Database=pluralkit;Maximum Pool Size=150;Minimum Pool Size = 50;Max Auto Prepare=50",
+        "PluralKit__MessagesDatabase": "Host=direct.9jknq0318n8o68w3.flympg.net;Port=5432;Username=pluralkit;Database=messages;Maximum Pool Size=150;Minimum Pool Size = 50;Max Auto Prepare=50",
+        "PluralKit__RedisAddr": "pluralkit-redis-haproxy.flycast:6379,abortConnect=false",
+        "PluralKit__DispatchProxyUrl": "http://pluralkit-dispatch.flycast",
+        "PluralKit__AvatarServiceUrl": "http://pluralkit-avatars.flycast",
+        "PluralKit__ConsoleLogLevel": "2",
+        "PluralKit__FileLogLevel": "5",
+        "PluralKit__Api__SearchGuildSettings": "true"
+      },
+      "secrets": [
+        { "env_var": "PluralKit__Api__ClientSecret", "name": "DISCORD_CLIENT_SECRET" },
+        { "env_var": "PluralKit__DatabasePassword", "name": "DATABASE_PASSWORD" },
+        { "env_var": "PluralKit__SentryUrl", "name": "DOTNET_API_SENTRY_URL" },
+        { "env_var": "PluralKit__DispatchProxyToken", "name": "DISPATCH_PROXY_TOKEN" }
+      ]
+    }
+  ]
+}'''
+
+[http_service]
+  internal_port = 5001
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 100
+    hard_limit = 2000
+
+[metrics]
+  port = 9000
+  path = "/metrics"
